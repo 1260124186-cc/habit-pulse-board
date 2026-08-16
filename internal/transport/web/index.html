@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>习惯脉冲看板</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 3rem auto; padding: 0 1rem; color: #172033; }
+    form, .card { border: 1px solid #d7ddea; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+    input, button { padding: .55rem; margin: .25rem; } button { cursor: pointer; background: #315efb; color: white; border: 0; border-radius: 6px; }
+    li { margin: .5rem 0; } .done { color: #16803c; } #message { min-height: 1.4rem; color: #a23b16; }
+  </style>
+</head>
+<body>
+  <h1>习惯脉冲看板</h1>
+  <p>创建习惯、完成当天打卡，并查看本周进度。</p>
+  <form id="habit-form">
+    <input name="id" placeholder="标识，如 read" required>
+    <input name="name" placeholder="习惯名称" required>
+    <input name="target" type="number" min="1" max="7" value="5" required>
+    <button>添加习惯</button>
+  </form>
+  <p id="message"></p>
+  <section class="card">
+    <h2 id="summary">今日概览</h2>
+    <ul id="habits"></ul>
+  </section>
+  <script>
+    const today = new Date().toISOString().slice(0, 10);
+    const message = document.querySelector('#message');
+    async function load() {
+      const response = await fetch(`/api/dashboard?day=${today}`);
+      const dashboard = await response.json();
+      document.querySelector('#summary').textContent = `${dashboard.day}：已完成 ${dashboard.completed}/${dashboard.total}`;
+      document.querySelector('#habits').innerHTML = dashboard.habits.map(habit => `
+        <li class="${habit.completed ? 'done' : ''}">
+          <strong>${habit.habitName}</strong>（本周 ${habit.weeklyComplete}/${habit.weeklyTarget}）
+          ${habit.completed ? '✓ 已打卡' : `<button data-id="${habit.habitId}">完成今天</button>`}
+        </li>`).join('');
+      document.querySelectorAll('button[data-id]').forEach(button => button.onclick = () => checkIn(button.dataset.id));
+    }
+    async function checkIn(id) {
+      const response = await fetch(`/api/habits/${id}/checkins`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({day: today}) });
+      if (!response.ok) { message.textContent = (await response.json()).error; return; }
+      message.textContent = ''; load();
+    }
+    document.querySelector('#habit-form').onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const response = await fetch('/api/habits', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+        id: data.get('id'), name: data.get('name'), tags: [], weeklyTarget: Number(data.get('target'))
+      })});
+      if (!response.ok) { message.textContent = (await response.json()).error; return; }
+      event.currentTarget.reset(); message.textContent = ''; load();
+    };
+    load();
+  </script>
+</body>
+</html>

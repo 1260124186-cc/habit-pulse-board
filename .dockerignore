@@ -1,0 +1,12 @@
+.git
+.gitignore
+tasks
+control
+*.patch
+*.diff
+*.out
+*.test
+bin
+tmp
+coverage
+BUG_REPRO.md
