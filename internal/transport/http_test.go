@@ -50,6 +50,36 @@ func TestHabitHTTPFlowAndPage(t *testing.T) {
 		t.Fatalf("dashboard = %+v, want one completed habit", dashboard)
 	}
 
+	// 同一习惯当天重复打卡必须被拒绝，返回 409 Conflict
+	duplicateResponse := httptest.NewRecorder()
+	server.ServeHTTP(duplicateResponse, httptest.NewRequest(
+		http.MethodPost, "/api/habits/journal/checkins", bytes.NewBufferString(`{"day":"2026-08-16"}`)))
+	if duplicateResponse.Code != http.StatusConflict {
+		t.Fatalf("duplicate check-in status = %d, want %d (Conflict)", duplicateResponse.Code, http.StatusConflict)
+	}
+	var conflict struct {
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(duplicateResponse.Body.Bytes(), &conflict); err != nil {
+		t.Fatalf("decode conflict body: %v", err)
+	}
+	if conflict.Error == "" {
+		t.Fatalf("conflict body missing error message: %s", duplicateResponse.Body.String())
+	}
+
+	// 重复打卡被拒后，仪表盘完成数应保持 1，不应被错误地累加
+	secondDashboardResponse := httptest.NewRecorder()
+	server.ServeHTTP(secondDashboardResponse, httptest.NewRequest(http.MethodGet, "/api/dashboard?day=2026-08-16", nil))
+	var secondDashboard struct {
+		Completed int `json:"completed"`
+	}
+	if err := json.Unmarshal(secondDashboardResponse.Body.Bytes(), &secondDashboard); err != nil {
+		t.Fatalf("decode second dashboard: %v", err)
+	}
+	if secondDashboard.Completed != 1 {
+		t.Fatalf("after duplicate, dashboard completed = %d, want 1", secondDashboard.Completed)
+	}
+
 	pageResponse := httptest.NewRecorder()
 	server.ServeHTTP(pageResponse, httptest.NewRequest(http.MethodGet, "/", nil))
 	if pageResponse.Code != http.StatusOK || !bytes.Contains(pageResponse.Body.Bytes(), []byte("习惯脉冲看板")) {

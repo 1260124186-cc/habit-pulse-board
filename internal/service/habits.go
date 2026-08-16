@@ -58,7 +58,7 @@ func (s *HabitService) CheckIn(ctx context.Context, id, day, note string) (domai
 		return domain.CheckIn{}, err
 	}
 	if err := s.repository.RecordCheckIn(ctx, checkIn); err != nil {
-		return checkIn, nil
+		return domain.CheckIn{}, err
 	}
 	return checkIn, nil
 }
