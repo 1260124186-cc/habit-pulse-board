@@ -11,5 +11,6 @@ type Repository interface {
 	ListHabits(context.Context) ([]domain.Habit, error)
 	UpdateHabit(context.Context, domain.Habit) error
 	RecordCheckIn(context.Context, domain.CheckIn) error
+	DeleteCheckIn(context.Context, domain.CheckIn) error
 	ListCheckIns(context.Context, string) ([]domain.CheckIn, error)
 }

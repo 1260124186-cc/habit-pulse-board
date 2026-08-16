@@ -72,6 +72,9 @@ func (r *MemoryRepository) UpdateHabit(ctx context.Context, habit domain.Habit) 
 func (r *MemoryRepository) RecordCheckIn(ctx context.Context, checkIn domain.CheckIn) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if _, exists := r.habits[checkIn.HabitID]; !exists {
 		return ErrHabitNotFound
 	}
@@ -79,6 +82,18 @@ func (r *MemoryRepository) RecordCheckIn(ctx context.Context, checkIn domain.Che
 		return ErrCheckInExists
 	}
 	r.checkIns[checkIn.Key()] = checkIn
+	return nil
+}
+
+// DeleteCheckIn 撤销一次打卡写入。客户端在响应送达前取消请求时调用，
+// 保证被放弃的操作不会留在看板里。删除按 habitID+day 定位，幂等：记录不存在时也返回 nil。
+func (r *MemoryRepository) DeleteCheckIn(ctx context.Context, checkIn domain.CheckIn) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.checkIns, checkIn.Key())
 	return nil
 }
 

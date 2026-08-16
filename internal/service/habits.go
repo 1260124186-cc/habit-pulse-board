@@ -57,10 +57,20 @@ func (s *HabitService) CheckIn(ctx context.Context, id, day, note string) (domai
 	if err != nil {
 		return domain.CheckIn{}, err
 	}
-	if err := s.repository.RecordCheckIn(context.Background(), checkIn); err != nil {
+	if err := s.repository.RecordCheckIn(ctx, checkIn); err != nil {
 		return domain.CheckIn{}, err
 	}
 	return checkIn, nil
+}
+
+// RevertCheckIn 撤销一次已写入的打卡。当客户端在响应送达前取消请求时调用，
+// 让被放弃的操作不留痕。记录不存在时视为已撤销，返回 nil。
+func (s *HabitService) RevertCheckIn(ctx context.Context, id, day string) error {
+	checkIn, err := domain.NewCheckIn(id, day, "")
+	if err != nil {
+		return err
+	}
+	return s.repository.DeleteCheckIn(ctx, checkIn)
 }
 
 func IsNotFound(err error) bool {
