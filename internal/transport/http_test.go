@@ -34,6 +34,23 @@ func TestHabitHTTPFlowAndPage(t *testing.T) {
 		t.Fatalf("check-in status = %d, body = %s", checkInResponse.Code, checkInResponse.Body.String())
 	}
 
+	duplicateCheckInRequest := httptest.NewRequest(http.MethodPost, "/api/habits/journal/checkins", bytes.NewBufferString(`{"day":"2026-08-16"}`))
+	duplicateCheckInRequest.Header.Set("Content-Type", "application/json")
+	duplicateCheckInResponse := httptest.NewRecorder()
+	server.ServeHTTP(duplicateCheckInResponse, duplicateCheckInRequest)
+	if duplicateCheckInResponse.Code != http.StatusConflict {
+		t.Fatalf("duplicate check-in status = %d, body = %s", duplicateCheckInResponse.Code, duplicateCheckInResponse.Body.String())
+	}
+	var duplicateError struct {
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(duplicateCheckInResponse.Body.Bytes(), &duplicateError); err != nil {
+		t.Fatalf("decode duplicate check-in error: %v", err)
+	}
+	if duplicateError.Error != store.ErrCheckInExists.Error() {
+		t.Fatalf("duplicate check-in error = %q, want %q", duplicateError.Error, store.ErrCheckInExists.Error())
+	}
+
 	dashboardResponse := httptest.NewRecorder()
 	server.ServeHTTP(dashboardResponse, httptest.NewRequest(http.MethodGet, "/api/dashboard?day=2026-08-16", nil))
 	if dashboardResponse.Code != http.StatusOK {
