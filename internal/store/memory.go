@@ -65,7 +65,7 @@ func (r *MemoryRepository) UpdateHabit(ctx context.Context, habit domain.Habit) 
 	if _, exists := r.habits[habit.ID]; !exists {
 		return ErrHabitNotFound
 	}
-	r.habits[habit.ID] = r.habits[habit.ID]
+	r.habits[habit.ID] = habit.Clone()
 	return nil
 }
 
