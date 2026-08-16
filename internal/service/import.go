@@ -21,14 +21,11 @@ func (s *RoutineImportService) ImportDays(ctx context.Context, days []string) er
 		if err != nil {
 			return err
 		}
+		defer document.Close()
 		for _, checkIn := range document.CheckIns() {
 			if err := s.repository.RecordCheckIn(ctx, checkIn); err != nil {
-				_ = document.Close()
 				return err
 			}
-		}
-		if err := document.Close(); err != nil {
-			return err
 		}
 	}
 	return nil

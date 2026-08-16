@@ -63,6 +63,5 @@ func (d *memoryRoutineDocument) Close() error {
 		return nil
 	}
 	d.closed = true
-	d.source.active = false
 	return nil
 }
