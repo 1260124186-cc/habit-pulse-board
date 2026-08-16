@@ -10,7 +10,7 @@ go run ./cmd/habit-pulse
 go test ./...
 ```
 
-服务默认监听 `8080` 端口。容器启动后，健康检查为 `curl --fail http://localhost:8080/health`；页面验收可请求 `curl --fail http://localhost:8080/`；真实业务 API 例如 `GET /api/dashboard?day=2026-08-16`。
+服务默认监听容器内 `8080` 端口。验收脚本默认映射到宿主机 `18080`，可用 `HOST_PORT` 覆盖；容器启动后，健康检查为 `curl --fail http://localhost:18080/health`，页面验收可请求 `curl --fail http://localhost:18080/`；真实业务 API 例如 `GET /api/dashboard?day=2026-08-16`。
 
 `go.mod` 固定为 Go 1.26，并声明 `toolchain go1.26.2`。`benzhi.Dockerfile` 使用 `golang:1.26.2`，设置 `GOTOOLCHAIN=local`，在容器内执行 `go mod download` 和 `go build ./...`，因此镜像始终从源码构建而不是复制宿主机二进制。
 
@@ -27,10 +27,10 @@ go test ./...
 
 ```bash
 docker buildx build --platform linux/arm64 --load -f benzhi.Dockerfile -t habit-pulse-board:benzhi .
-docker run -d --name habit-pulse-board-benzhi -p 8080:8080 habit-pulse-board:benzhi
+docker run -d --name habit-pulse-board-benzhi -p 18080:8080 habit-pulse-board:benzhi
 docker exec habit-pulse-board-benzhi go build ./...
-curl --fail http://localhost:8080/health
-curl --fail http://localhost:8080/
+curl --fail http://localhost:18080/health
+curl --fail http://localhost:18080/
 docker rm -f habit-pulse-board-benzhi
 ```
 
