@@ -47,7 +47,7 @@ func (s *HabitService) SetWeeklyTarget(ctx context.Context, id string, target in
 		if err := s.repository.UpdateHabit(ctx, updated); err != nil {
 			return domain.Habit{}, err
 		}
-		return habit, nil
+		return updated, nil
 	}
 	return domain.Habit{}, store.ErrHabitNotFound
 }
