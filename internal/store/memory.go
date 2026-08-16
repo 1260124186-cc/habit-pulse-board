@@ -70,8 +70,14 @@ func (r *MemoryRepository) UpdateHabit(ctx context.Context, habit domain.Habit) 
 }
 
 func (r *MemoryRepository) RecordCheckIn(ctx context.Context, checkIn domain.CheckIn) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if _, exists := r.habits[checkIn.HabitID]; !exists {
 		return ErrHabitNotFound
 	}
