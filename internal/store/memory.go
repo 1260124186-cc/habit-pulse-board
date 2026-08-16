@@ -79,7 +79,7 @@ func (r *MemoryRepository) RecordCheckIn(ctx context.Context, checkIn domain.Che
 		return ErrHabitNotFound
 	}
 	if _, exists := r.checkIns[checkIn.Key()]; exists {
-		return ErrCheckInExists
+		return nil
 	}
 	r.checkIns[checkIn.Key()] = checkIn
 	return nil
