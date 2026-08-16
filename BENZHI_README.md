@@ -21,7 +21,7 @@ go test ./...
 ./build_benzhi_docker.sh linux/amd64
 ```
 
-脚本会依次构建指定平台镜像、启动容器、在容器内运行 `go build ./...`，然后请求健康检查和首页。退出码为 0 且两个请求均返回 2xx，表示该平台通过。
+脚本会依次构建指定平台镜像、启动容器、在容器内运行 `go build ./...`，然后请求健康检查、首页和 `GET /api/dashboard?day=2026-08-16` 业务接口。退出码为 0 且三个请求均返回 2xx，表示该平台通过。
 
 也可以手工执行：
 
@@ -31,6 +31,7 @@ docker run -d --name habit-pulse-board-benzhi -p 18080:8080 habit-pulse-board:be
 docker exec habit-pulse-board-benzhi go build ./...
 curl --fail http://localhost:18080/health
 curl --fail http://localhost:18080/
+curl --fail 'http://localhost:18080/api/dashboard?day=2026-08-16'
 docker rm -f habit-pulse-board-benzhi
 ```
 

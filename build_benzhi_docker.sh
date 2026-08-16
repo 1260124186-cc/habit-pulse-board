@@ -24,3 +24,4 @@ until curl --silent --show-error --fail "http://localhost:$host_port/health"; do
   sleep 1
 done
 curl --silent --show-error --fail "http://localhost:$host_port/"
+curl --silent --show-error --fail "http://localhost:$host_port/api/dashboard?day=2026-08-16"
