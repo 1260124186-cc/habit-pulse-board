@@ -24,13 +24,13 @@ func NewHabit(id, name string, tags []string, weeklyTarget int) (Habit, error) {
 		return Habit{}, ErrInvalidHabit
 	}
 
-	normalizedTags := make([]string, 0, len(tags))
-	for _, tag := range tags {
+	normalizedTags := tags
+	for index, tag := range normalizedTags {
 		tag = strings.ToLower(strings.TrimSpace(tag))
 		if tag == "" {
 			return Habit{}, ErrInvalidTag
 		}
-		normalizedTags = append(normalizedTags, tag)
+		normalizedTags[index] = tag
 	}
 
 	return Habit{
